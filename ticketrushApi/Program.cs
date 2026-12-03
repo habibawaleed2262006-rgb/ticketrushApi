@@ -42,6 +42,20 @@ app.MapGet("/events", () =>
         {
             return Results.NotFound("Event not found");
         }
+        var capacityCommand = connection.CreateCommand();
+        capacityCommand.CommandText = "SELECT Capacity FROM Events WHERE Id = $eventId";
+        capacityCommand.Parameters.AddWithValue("$eventId", request.EventId);
+        long capacity = (long)capacityCommand.ExecuteScalar()!;
+
+        var soldCommand = connection.CreateCommand();
+        soldCommand.CommandText = "SELECT COUNT(*) FROM Tickets WHERE EventId = $eventId";
+        soldCommand.Parameters.AddWithValue("$eventId", request.EventId);
+        long sold = (long)soldCommand.ExecuteScalar()!;
+
+        if (sold >= capacity)
+        {
+            return Results.BadRequest("Sold out");
+        }
 
         var insert = connection.CreateCommand();
         insert.CommandText = "INSERT INTO Tickets (EventId, BuyerName) VALUES ($eventId, $buyerName)";
