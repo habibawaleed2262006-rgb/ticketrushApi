@@ -1,11 +1,11 @@
 using Microsoft.Data.Sqlite;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
-string dbpath = "Data source=D:\\ticketrush.db";
+
 app.MapGet("/events", () =>
 {
     var events = new List<object>();
-    using var connection = new SqliteConnection(dbpath);
+    using var connection = new SqliteConnection(Database.Path);
     connection.Open();
     var command = connection.CreateCommand();
     command.CommandText = "select id,name,city,price FROM Events";
@@ -30,7 +30,7 @@ app.MapGet("/events", () =>
             return Results.BadRequest("Buyer name is required");
         }
 
-        using var connection = new SqliteConnection(dbpath);
+        using var connection = new SqliteConnection(Database.Path);
         connection.Open();
 
         var check = connection.CreateCommand();
@@ -72,7 +72,7 @@ app.MapGet("/events", () =>
 
 app.MapGet("/events/{id}", (int id) =>
 {
-    using var connection = new SqliteConnection(dbpath);
+    using var connection = new SqliteConnection(Database.Path);
     connection.Open();
 
     var command = connection.CreateCommand();
@@ -96,7 +96,7 @@ app.MapGet("/events/{id}", (int id) =>
 app.MapGet("/events/{id}/tickets", (int id) =>
 {
     var buyers = new List<string>();
-    using var connection = new SqliteConnection(dbpath);
+    using var connection = new SqliteConnection(Database.Path);
     connection.Open();
 
     var command = connection.CreateCommand();
