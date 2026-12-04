@@ -8,8 +8,10 @@ builder.Services.AddAuthentication("Bearer").AddJwtBearer(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
     {
-        ValidateIssuer = false,
-        ValidateAudience = false,
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidIssuer="ticketrush-api",
+        ValidAudience="ticketrush-clients",
         ValidateLifetime = true,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtSettings.Key))
     };
@@ -94,6 +96,8 @@ app.MapPost("/login", (RegisterRequest request) =>
     {
         Subject = new ClaimsIdentity(new[] { new Claim("email", request.Email) }),
         Expires = DateTime.UtcNow.AddHours(1),
+        Issuer="ticketrush-api",
+        Audience="ticketrush-clients",
         SigningCredentials = new SigningCredentials(
          new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtSettings.Key)),
          SecurityAlgorithms.HmacSha256)
