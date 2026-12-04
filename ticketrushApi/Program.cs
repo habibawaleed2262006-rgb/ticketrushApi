@@ -112,4 +112,3 @@ app.MapGet("/events/{id}/tickets", (int id) =>
     return buyers;
 });
 app.Run();
-record TicketRequest(int EventId, string BuyerName);

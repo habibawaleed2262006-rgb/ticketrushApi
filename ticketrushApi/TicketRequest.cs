@@ -1,0 +1,1 @@
+﻿public record TicketRequest(int EventId, string BuyerName);
