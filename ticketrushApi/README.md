@@ -22,3 +22,9 @@ Tables:
 ## Run
 
 Open the project in Visual Studio and press the green https button.
+
+## Authentication
+
+- `POST /register`: body `{ "email": "...", "password": "..." }`. Stores the user with a BCrypt-hashed password.
+- `POST /login`: same body. Returns `{ "token": "..." }`, a JWT valid for 1 hour.
+- `POST /tickets` requires the header `Authorization: Bearer <token>`. Without it, it returns 401.
