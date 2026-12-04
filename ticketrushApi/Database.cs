@@ -1,5 +1,6 @@
 ﻿public static class Database 
 {
-    public const string Path = "Data source=D:\\ticketrush.db";
-    
+    public static readonly string Path =
+         "Data source=" + (Environment.GetEnvironmentVariable("DB_PATH") ?? @"D:\ticketrush.db");
+
 }
