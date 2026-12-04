@@ -23,7 +23,37 @@ app.MapGet("/events", () =>
     }
     return events;
     });
-    app.MapPost("/tickets", (TicketRequest request) =>
+app.MapPost("/register", (RegisterRequest request) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+    {
+        return Results.BadRequest("Email and password are required");
+    }
+
+    using var connection = new SqliteConnection(Database.Path);
+    connection.Open();
+
+    var check = connection.CreateCommand();
+    check.CommandText = "SELECT COUNT(*) FROM Users WHERE Email = $email";
+    check.Parameters.AddWithValue("$email", request.Email);
+    long count = (long)check.ExecuteScalar()!;
+
+    if (count > 0)
+    {
+        return Results.BadRequest("Email already registered");
+    }
+
+    string hash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+
+    var insert = connection.CreateCommand();
+    insert.CommandText = "INSERT INTO Users (Email, PasswordHash) VALUES ($email, $hash)";
+    insert.Parameters.AddWithValue("$email", request.Email);
+    insert.Parameters.AddWithValue("$hash", hash);
+    insert.ExecuteNonQuery();
+
+    return Results.Ok("Registered");
+});
+app.MapPost("/tickets", (TicketRequest request) =>
     {
         if (string.IsNullOrWhiteSpace(request.BuyerName))
         {
