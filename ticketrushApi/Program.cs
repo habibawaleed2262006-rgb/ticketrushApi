@@ -16,8 +16,11 @@ builder.Services.AddAuthentication("Bearer").AddJwtBearer(options =>
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtSettings.Key))
     };
 });
+builder.Services.AddOpenApi();
 builder.Services.AddAuthorization();
 var app = builder.Build();
+app.MapOpenApi();
+app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
 app.UseAuthentication();
 app.UseAuthorization();
 
