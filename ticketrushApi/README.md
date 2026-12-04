@@ -17,7 +17,8 @@ The app reads a local SQLite file at D:\ticketrush.db (path set in Program.cs).
 The file is not in this repository.
 Tables:
 - Events: id, Name, city, price, Capacity
-- Tickets: EventId, BuyerName
+- Tickets:Id, EventId, BuyerName, UserEmail
+- Users: Id, Email, PasswordHash
 
 ## Run
 
@@ -28,3 +29,4 @@ Open the project in Visual Studio and press the green https button.
 - `POST /register`: body `{ "email": "...", "password": "..." }`. Stores the user with a BCrypt-hashed password.
 - `POST /login`: same body. Returns `{ "token": "..." }`, a JWT valid for 1 hour.
 - `POST /tickets` requires the header `Authorization: Bearer <token>`. Without it, it returns 401.
+- `GET /tickets/mine` requires the header `Authorization: Bearer <token>`. It returns only the tickets booked by the logged-in user.
