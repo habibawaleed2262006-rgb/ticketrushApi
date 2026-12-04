@@ -103,8 +103,8 @@ app.MapPost("/login", (RegisterRequest request) =>
 
     return Results.Ok(new { token });
 });
-app.MapPost("/tickets", (TicketRequest request) =>
-    {
+app.MapPost("/tickets", (TicketRequest request, ClaimsPrincipal user) =>
+{
         if (string.IsNullOrWhiteSpace(request.BuyerName))
         {
             return Results.BadRequest("Buyer name is required");
@@ -137,14 +137,39 @@ app.MapPost("/tickets", (TicketRequest request) =>
             return Results.BadRequest("Sold out");
         }
 
-        var insert = connection.CreateCommand();
-        insert.CommandText = "INSERT INTO Tickets (EventId, BuyerName) VALUES ($eventId, $buyerName)";
-        insert.Parameters.AddWithValue("$eventId", request.EventId);
-        insert.Parameters.AddWithValue("$buyerName", request.BuyerName);
-        insert.ExecuteNonQuery();
+    var insert = connection.CreateCommand();
+    insert.CommandText = "INSERT INTO Tickets (EventId, BuyerName, UserEmail) VALUES ($eventId, $buyerName, $userEmail)";
+    insert.Parameters.AddWithValue("$eventId", request.EventId);
+    insert.Parameters.AddWithValue("$buyerName", request.BuyerName);
+    insert.Parameters.AddWithValue("$userEmail", user.FindFirst(ClaimTypes.Email)?.Value ?? "");
+    insert.ExecuteNonQuery();
 
-        return Results.Ok("Ticket booked");
+    return Results.Ok("Ticket booked");
     }).RequireAuthorization();
+app.MapGet("/tickets/mine", (ClaimsPrincipal user) =>
+{
+    string email = user.FindFirst(ClaimTypes.Email)?.Value ?? "";
+
+    var tickets = new List<object>();
+    using var connection = new SqliteConnection(Database.Path);
+    connection.Open();
+
+    var command = connection.CreateCommand();
+    command.CommandText = "SELECT Id, EventId, BuyerName FROM Tickets WHERE UserEmail = $email";
+    command.Parameters.AddWithValue("$email", email);
+    using var reader = command.ExecuteReader();
+    while (reader.Read())
+    {
+        tickets.Add(new
+        {
+            id = reader.GetInt32(0),
+            eventId = reader.GetInt32(1),
+            buyerName = reader.GetString(2)
+        });
+    }
+
+    return Results.Ok(tickets);
+}).RequireAuthorization();
 
 
 
