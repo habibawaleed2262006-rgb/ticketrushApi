@@ -7,8 +7,16 @@ CREATE TABLE Events (
 );
 
 CREATE TABLE Tickets (
-    EventId INTEGER,
-    BuyerName TEXT
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    EventId INTEGER NOT NULL,
+    BuyerName TEXT NOT NULL,
+    UserEmail TEXT
+);
+
+CREATE TABLE Users (
+    Id INTEGER PRIMARY KEY,
+    Email TEXT UNIQUE,
+    PasswordHash TEXT
 );
 
 INSERT INTO Events (Name, city, price, Capacity) VALUES
