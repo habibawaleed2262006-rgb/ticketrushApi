@@ -4,7 +4,20 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Data.Sqlite;
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddAuthentication("Bearer").AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtSettings.Key))
+    };
+});
+builder.Services.AddAuthorization();
 var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGet("/events", () =>
 {
@@ -131,11 +144,11 @@ app.MapPost("/tickets", (TicketRequest request) =>
         insert.ExecuteNonQuery();
 
         return Results.Ok("Ticket booked");
-    });
+    }).RequireAuthorization();
 
-   
-        
-    
+
+
+
 
 app.MapGet("/events/{id}", (int id) =>
 {
