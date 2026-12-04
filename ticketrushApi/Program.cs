@@ -53,6 +53,28 @@ app.MapPost("/register", (RegisterRequest request) =>
 
     return Results.Ok("Registered");
 });
+app.MapPost("/login", (RegisterRequest request) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+    {
+        return Results.BadRequest("Email and password are required");
+    }
+
+    using var connection = new SqliteConnection(Database.Path);
+    connection.Open();
+
+    var command = connection.CreateCommand();
+    command.CommandText = "SELECT PasswordHash FROM Users WHERE Email = $email";
+    command.Parameters.AddWithValue("$email", request.Email);
+    var storedHash = command.ExecuteScalar() as string;
+
+    if (storedHash == null || !BCrypt.Net.BCrypt.Verify(request.Password, storedHash))
+    {
+        return Results.BadRequest("Invalid email or password");
+    }
+
+    return Results.Ok("Login successful");
+});
 app.MapPost("/tickets", (TicketRequest request) =>
     {
         if (string.IsNullOrWhiteSpace(request.BuyerName))
