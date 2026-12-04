@@ -200,20 +200,14 @@ app.MapGet("/events/{id}", (int id) =>
 });
 app.MapGet("/events/{id}/tickets", (int id) =>
 {
-    var buyers = new List<string>();
     using var connection = new SqliteConnection(Database.Path);
     connection.Open();
 
     var command = connection.CreateCommand();
-    command.CommandText = "SELECT BuyerName FROM Tickets WHERE EventId = $id";
+    command.CommandText = "SELECT COUNT(*) FROM Tickets WHERE EventId = $id";
     command.Parameters.AddWithValue("$id", id);
 
-    using var reader = command.ExecuteReader();
-    while (reader.Read())
-    {
-        buyers.Add(reader.GetString(0));
-    }
-
-    return buyers;
+    var count = Convert.ToInt32(command.ExecuteScalar());
+    return Results.Ok(new { EventId = id, TicketsSold = count });
 });
 app.Run();
