@@ -1,3 +1,7 @@
+using System.Security.Claims;
+using System.Text;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.Data.Sqlite;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
@@ -73,7 +77,18 @@ app.MapPost("/login", (RegisterRequest request) =>
         return Results.BadRequest("Invalid email or password");
     }
 
-    return Results.Ok("Login successful");
+    var tokenDescriptor = new SecurityTokenDescriptor
+    {
+        Subject = new ClaimsIdentity(new[] { new Claim("email", request.Email) }),
+        Expires = DateTime.UtcNow.AddHours(1),
+        SigningCredentials = new SigningCredentials(
+         new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtSettings.Key)),
+         SecurityAlgorithms.HmacSha256)
+    };
+
+    string token = new JsonWebTokenHandler().CreateToken(tokenDescriptor);
+
+    return Results.Ok(new { token });
 });
 app.MapPost("/tickets", (TicketRequest request) =>
     {
