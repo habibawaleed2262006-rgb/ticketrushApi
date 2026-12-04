@@ -1,4 +1,6 @@
 ﻿public static class JwtSettings
 {
-    public const string Key = "change-this-to-a-long-random-secret-key-123456";
+    public static readonly string Key =
+        Environment.GetEnvironmentVariable("JWT_KEY")
+        ?? "dev-only-key-change-me-for-real-use-1234567890";
 }
