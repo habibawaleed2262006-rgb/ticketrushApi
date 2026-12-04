@@ -1,4 +1,6 @@
+
 # TicketRush API
+Live demo: https://ticketrush-api.runasp.net/events
 
 A small ticket booking backend built with ASP.NET Core minimal API and SQLite.
 
@@ -6,15 +8,16 @@ A small ticket booking backend built with ASP.NET Core minimal API and SQLite.
 
 - GET /events : list all events
 - GET /events/{id} : get one event (404 if not found)
-- GET /events/{id}/tickets : buyer names for an event
+- GET /events/{id}/tickets : number of tickets sold for an event (no buyer names)
 - POST /tickets : book a ticket. Body: { "eventId": 2, "buyerName": "Nour" }
   - returns 400 if the name is empty or the event is sold out
   - returns 404 if the event does not exist
 
 ## Database
 
-The app reads a local SQLite file at D:\ticketrush.db (path set in Program.cs).
-The file is not in this repository.
+The app reads a SQLite file. The path comes from the DB_PATH environment variable (default: D:\ticketrush.db), set in Database.cs.
+The database file is not in this repository. Create the tables with schema.sql.
+
 Tables:
 - Events: id, Name, city, price, Capacity
 - Tickets:Id, EventId, BuyerName, UserEmail
